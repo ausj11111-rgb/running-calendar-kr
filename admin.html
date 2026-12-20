@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>운영자 페이지 | 러닝 캘린더</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e1d38" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e1d38'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='32' font-family='Arial' font-weight='900' fill='%23ff5a2c'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="data/races.js"></script>
+  <script src="admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <a class="skip-link" href="#adminForm">대회 입력 폼으로 바로 가기</a>
+
+  <header class="admin-header">
+    <div class="container">
+      <nav class="topbar" aria-label="주요 메뉴">
+        <a class="brand" href="index.html">
+          <span class="brand__mark" aria-hidden="true">R</span>
+          <span>러닝 캘린더 <small>RUNNING CALENDAR KR</small></span>
+        </a>
+        <div class="topnav">
+          <a href="index.html">← 사이트로 돌아가기</a>
+        </div>
+      </nav>
+      <h1>운영자 페이지 — 대회 추가 · 수정</h1>
+      <p>
+        왼쪽 폼에서 대회를 추가하거나 기존 대회를 고치면 오른쪽에 <code>data/races.js</code> / <code>data/races.json</code> 코드가 생성됩니다.
+        생성된 코드를 복사해 내 사이트의 <code>data/races.js</code> 파일을 통째로 바꾸고 업로드(배포)하면 반영됩니다.
+        브라우저에만 임시 저장되므로, 작업이 끝나면 꼭 <strong>내보내기</strong> 하세요.
+      </p>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <div class="admin-banner" id="draftBanner">
+      <span id="draftBannerText"><strong>불러오는 중…</strong></span>
+      <span class="btn-row">
+        <button type="button" class="btn btn--ghost btn--sm" id="resetToInitial">초기 data/races.js로 되돌리기</button>
+      </span>
+    </div>
+
+    <div class="admin-layout">
+      <!-- ================= 왼쪽: 입력 폼 ================= -->
+      <div>
+        <section class="panel" id="adminForm" aria-labelledby="formTitle">
+          <h2 id="formTitle"><span class="step">1</span> 대회 정보 입력 <span class="admin-count" id="editingBadge" hidden>편집 중</span></h2>
+          <p class="panel-desc">
+            <span style="color: var(--accent-dark); font-weight: 800">*</span> 표시는 필수 항목입니다.
+            날짜는 <code>YYYY-MM-DD</code> 형식(달력 위젯 사용 가능)으로 입력하세요. 확인되지 않은 값은 비워 두거나 “추후 공지”로 적습니다.
+          </p>
+
+          <form id="raceForm" novalidate>
+            <div class="form-grid">
+              <div class="field field--full">
+                <label for="f-name">대회명 <span class="req">*</span></label>
+                <input type="text" id="f-name" name="name" placeholder="예: 2027 ○○마라톤대회" required />
+              </div>
+
+              <div class="field">
+                <label for="f-date">대회일(시작일) <span class="req">*</span></label>
+                <input type="date" id="f-date" name="date" required />
+              </div>
+
+              <div class="field">
+                <label for="f-endDate">대회 종료일 <span class="hint" style="font-weight: 700">(여러 날이면 입력)</span></label>
+                <input type="date" id="f-endDate" name="endDate" />
+              </div>
+
+              <div class="field">
+                <label for="f-region">지역 <span class="req">*</span></label>
+                <select id="f-region" name="region" required>
+                  <option value="서울">서울</option>
+                  <option value="경기">경기 (인천 포함)</option>
+                  <option value="강원">강원</option>
+                  <option value="충청">충청 (대전·세종·충남·충북)</option>
+                  <option value="전라">전라 (광주·전남·전북)</option>
+                  <option value="경상">경상 (부산·대구·울산·경남·경북)</option>
+                  <option value="제주">제주</option>
+                </select>
+                <span class="hint">필터에 쓰이는 7개 권역입니다. 상세 지역은 아래 ‘도시·지역’에 적으세요.</span>
+              </div>
+
+              <div class="field">
+                <label for="f-city">도시 · 지역 표기</label>
+                <input type="text" id="f-city" name="city" placeholder="예: 경북 경주, 서울 마포, 인천" />
+                <span class="hint">카드에 “경상 · 경주”처럼 표시됩니다.</span>
+              </div>
+
+              <div class="field field--full">
+                <label for="f-venue">장소(출발지) <span class="req">*</span></label>
+                <input type="text" id="f-venue" name="venue" placeholder="예: 국채보상공원 및 시내 일원" required />
+              </div>
+
+              <div class="field field--full">
+                <span class="field-label">종목 필터 태그 <span class="hint" style="font-weight: 700">(해당하는 것 모두 체크)</span></span>
+                <div class="check-grid" id="eventTypeGrid">
+                  <label class="check-pill"><input type="checkbox" name="eventType" value="full" /> 풀코스</label>
+                  <label class="check-pill"><input type="checkbox" name="eventType" value="half" /> 하프</label>
+                  <label class="check-pill"><input type="checkbox" name="eventType" value="10k" /> 10km</label>
+                  <label class="check-pill"><input type="checkbox" name="eventType" value="5k" /> 5km</label>
+                  <label class="check-pill"><input type="checkbox" name="eventType" value="trail" /> 트레일</label>
+                  <label class="check-pill"><input type="checkbox" name="eventType" value="ultra" /> 울트라</label>
+                  <label class="check-pill"><input type="checkbox" name="eventType" value="other" /> 기타(걷기 등)</label>
+                </div>
+              </div>
+
+              <div class="field field--full">
+                <label for="f-events">종목 표시 라벨</label>
+                <input type="text" id="f-events" name="events" placeholder="쉼표로 구분 · 예: 풀, 하프, 10km, 5km / 트레일 18km, 트레일 10km" />
+                <span class="hint">카드에 그대로 표시됩니다. 비워 두면 “종목 추후 공지”로 나옵니다.</span>
+              </div>
+
+              <div class="field">
+                <label for="f-status">접수 상태 <span class="req">*</span></label>
+                <select id="f-status" name="status" required>
+                  <option value="open">접수중</option>
+                  <option value="upcoming">접수예정</option>
+                  <option value="closed">마감</option>
+                  <option value="tbd">접수 미정(일정 미발표)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="f-verifiedAt">정보 확인일</label>
+                <input type="date" id="f-verifiedAt" name="verifiedAt" />
+                <span class="hint">비워 두면 저장 시 오늘 날짜로 들어갑니다.</span>
+              </div>
+
+              <div class="field">
+                <label for="f-regOpen">접수 시작일</label>
+                <input type="date" id="f-regOpen" name="regOpen" />
+              </div>
+
+              <div class="field">
+                <label for="f-regClose">접수 마감일</label>
+                <input type="date" id="f-regClose" name="regClose" />
+                <span class="hint">“마감 임박순” 정렬에 사용됩니다. 선착순 마감이면 비워 두세요.</span>
+              </div>
+
+              <div class="field field--full">
+                <label for="f-regText">접수 기간 표시 문구</label>
+                <input type="text" id="f-regText" name="regText" placeholder="예: 11.10 14:00 ~ 2027.1.6 16:00 (선착순 10,000명)" />
+              </div>
+
+              <div class="field field--full">
+                <label for="f-statusNote">접수 상태 메모</label>
+                <input type="text" id="f-statusNote" name="statusNote" placeholder="예: 선착순 3,000명 · 조기 마감 가능 / 1·2차 마감 → 3차 추가접수 예정" />
+              </div>
+
+              <div class="field">
+                <label for="f-feeSummary">참가비 요약</label>
+                <input type="text" id="f-feeSummary" name="feeSummary" placeholder="예: 30,000~90,000원 / 추후 공지" />
+              </div>
+
+              <div class="field">
+                <label for="f-feeDetail">참가비 상세</label>
+                <input type="text" id="f-feeDetail" name="feeDetail" placeholder="예: 풀 90,000 · 10km 60,000 · 5km 30,000" />
+              </div>
+
+              <div class="field">
+                <label for="f-officialUrl">공식 홈페이지 URL</label>
+                <input type="url" id="f-officialUrl" name="officialUrl" placeholder="https://..." />
+              </div>
+
+              <div class="field">
+                <label for="f-applyUrl">접수 · 신청 페이지 URL</label>
+                <input type="url" id="f-applyUrl" name="applyUrl" placeholder="https://... (없으면 비워 두세요)" />
+              </div>
+
+              <div class="field">
+                <label for="f-sourceUrl">출처(확인한 페이지) URL</label>
+                <input type="url" id="f-sourceUrl" name="sourceUrl" placeholder="https://..." />
+              </div>
+
+              <div class="field">
+                <label for="f-tags">태그</label>
+                <input type="text" id="f-tags" name="tags" placeholder="쉼표로 구분 · 예: 벚꽃, 풀코스, 합천" />
+                <span class="hint">검색과 카드 태그에 쓰입니다.</span>
+              </div>
+
+              <div class="field field--full">
+                <label for="f-description">대회 소개</label>
+                <textarea id="f-description" name="description" placeholder="2~3문장으로 대회 특징을 적어 주세요."></textarea>
+              </div>
+
+              <div class="field field--full">
+                <label class="check-pill" style="width: max-content; padding: 8px 12px;">
+                  <input type="checkbox" id="f-highlight" name="highlight" /> 추천 대회로 강조 표시(카드 테두리 강조)
+                </label>
+              </div>
+            </div>
+
+            <p class="form-error" id="formError" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary" id="saveBtn">목록에 저장</button>
+              <button type="button" class="btn btn--ghost" id="newBtn">+ 새 대회</button>
+              <button type="button" class="btn btn--ghost" id="clearFormBtn">입력 비우기</button>
+              <span class="form-status" id="formStatus" aria-live="polite"></span>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="listTitle">
+          <h2 id="listTitle"><span class="step">2</span> 등록된 대회 목록</h2>
+          <p class="panel-desc">대회를 누르면 편집할 수 있습니다. 목록은 대회일 순으로 정렬됩니다.</p>
+
+          <div class="admin-list-tools">
+            <input type="search" id="adminSearch" placeholder="대회명 · 지역 검색" aria-label="등록된 대회 검색" />
+            <span class="admin-count" id="adminCount"></span>
+          </div>
+          <div class="admin-race-list" id="adminRaceList"></div>
+        </section>
+      </div>
+
+      <!-- ================= 오른쪽: 내보내기 ================= -->
+      <div>
+        <section class="panel" aria-labelledby="exportTitle">
+          <h2 id="exportTitle"><span class="step">3</span> 데이터 내보내기</h2>
+          <p class="panel-desc">
+            아래 코드를 복사해 <code>data/races.js</code> 파일 전체를 교체하세요.
+            (파일을 직접 덮어쓰려면 <strong>races.js 다운로드</strong> 후 <code>data/</code> 폴더에 올리면 됩니다.)
+          </p>
+
+          <div class="export-tabs" role="tablist" aria-label="내보내기 형식">
+            <button type="button" class="export-tab" role="tab" id="tabJs" data-format="js" aria-selected="true">data/races.js</button>
+            <button type="button" class="export-tab" role="tab" id="tabJson" data-format="json" aria-selected="false">data/races.json</button>
+          </div>
+
+          <textarea class="export-area" id="exportArea" readonly spellcheck="false" aria-label="생성된 데이터 코드"></textarea>
+
+          <div class="export-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="copyBtn">현재 탭 코드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="downloadJsBtn">races.js 다운로드</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="downloadJsonBtn">races.json 다운로드</button>
+          </div>
+          <p class="gear-note" id="exportInfo"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="howTitle">
+          <h2 id="howTitle">업데이트 순서</h2>
+          <ol style="margin: 8px 0 0; padding-left: 20px; font-size: 0.88rem; color: var(--ink-2); line-height: 1.75;">
+            <li>대회를 추가·수정한 뒤 <strong>목록에 저장</strong>을 누릅니다.</li>
+            <li>오른쪽 <strong>data/races.js</strong> 탭의 코드를 복사하거나 <strong>races.js 다운로드</strong>를 누릅니다.</li>
+            <li>내 사이트 폴더의 <code>data/races.js</code>를 새 내용으로 바꿉니다. (<code>races.json</code>도 함께 내보내면 도구에서 쓸 때 편리합니다.)</li>
+            <li>GitHub Pages·Vercel·Netlify 등에 다시 업로드(또는 커밋·푸시)하면 반영 끝. 기준일은 내보낸 날짜로 자동 갱신됩니다.</li>
+          </ol>
+          <p class="gear-note">
+            ※ 이 페이지의 편집 내용은 내 브라우저(localStorage)에만 임시 저장됩니다. 다른 기기·방문자에게는 파일 교체 전까지 보이지 않습니다.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong style="color:#fff">러닝 캘린더 운영자 도구</strong> · <a href="index.html">메인 페이지로</a></p>
+      <p class="footer-meta">데이터 형식: window.RACES_DATA = { updatedAt, title, note, races: [...] } · 파일 하나만 교체하면 사이트가 업데이트됩니다.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>러닝 캘린더 | 전국 마라톤·러닝 대회 일정 2027</title>
+  <meta name="description" content="2026년 12월~2027년 5월 전국 마라톤·하프·10km·5km·트레일·울트라 대회 일정을 지역, 월, 종목, 접수 상태로 한눈에 찾아보세요. 대회별 접수 기간, 참가비, 공식 홈페이지·신청 링크를 정리했습니다." />
+  <meta name="theme-color" content="#0e1d38" />
+  <meta property="og:title" content="러닝 캘린더 | 전국 러닝 대회 일정 2027" />
+  <meta property="og:description" content="지역·월·종목·접수 상태로 찾는 국내 마라톤·러닝 대회 일정 모음." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5a2c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='32' font-family='Arial' font-weight='900' fill='%23fff'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- 데이터는 fetch 없이 전역 변수로 불러옵니다(file:// 에서도 동작) -->
+  <script src="data/races.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#raceList">대회 목록으로 바로 가기</a>
+
+  <!-- ===================== 히어로 ===================== -->
+  <header class="hero">
+    <div class="container">
+      <nav class="topbar" aria-label="주요 메뉴">
+        <a class="brand" href="#top">
+          <span class="brand__mark" aria-hidden="true">R</span>
+          <span>
+            러닝 캘린더
+            <small>RUNNING CALENDAR KR</small>
+          </span>
+        </a>
+        <div class="topnav">
+          <a href="#filters">대회 찾기</a>
+          <a href="#gear">러너 추천템</a>
+          <a class="is-admin" href="admin.html">운영자 페이지</a>
+        </div>
+      </nav>
+
+      <div class="hero-grid" id="top">
+        <div>
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> 데이터 기준일 <span id="updatedBadge">2026.12.20</span> · 전국 <span id="heroCount">43</span>개 대회</p>
+          <h1>이번 겨울부터 봄까지,<br /><em>전국 러닝 대회</em>를 한눈에.</h1>
+          <p class="hero-lead">
+            서울·경기부터 제주까지, 마라톤·하프·10km·5km·트레일·울트라 대회의
+            일정과 접수 기간, 참가비, 공식 신청 링크를 모았습니다.
+            지역·월·종목·접수 상태로 빠르게 걸러 보세요.
+          </p>
+          <div class="hero-stats" aria-label="대회 요약 통계">
+            <div class="stat">
+              <span class="stat__num" id="statTotal">–</span>
+              <span class="stat__label">수록 대회</span>
+            </div>
+            <div class="stat stat--open">
+              <span class="stat__num" id="statOpen">–</span>
+              <span class="stat__label">지금 접수 중</span>
+            </div>
+            <div class="stat stat--upcoming">
+              <span class="stat__num" id="statUpcoming">–</span>
+              <span class="stat__label">접수 예정</span>
+            </div>
+            <div class="stat stat--closed">
+              <span class="stat__num" id="statClosed">–</span>
+              <span class="stat__label">마감 · 미정</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <a class="spotlight" id="nextRaceSpotlight" href="#raceList" aria-live="polite">
+            <span class="spotlight__label">가장 가까운 대회 <span class="spotlight__dday" id="nextRaceDday">–</span></span>
+            <h2 class="spotlight__title" id="nextRaceTitle">불러오는 중…</h2>
+            <p class="spotlight__meta" id="nextRaceMeta">–</p>
+            <span class="spotlight__foot"><span id="nextRaceFee">–</span><span>자세히 보기 →</span></span>
+          </a>
+          <div class="hero-mini" id="nextOpenMini">다음 접수 오픈 일정을 확인하는 중…</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== 필터 ===================== -->
+  <div class="container filter-wrap" id="filters">
+    <section class="filter-panel" aria-label="대회 검색과 필터">
+      <div class="data-notice" id="dataNotice" hidden></div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="대회명, 장소, 지역, 키워드 검색 (예: 대구, 벚꽃, 트레일)"
+            autocomplete="off"
+            aria-label="대회 키워드 검색"
+          />
+          <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기">×</button>
+        </div>
+        <button type="button" class="btn btn--ghost reset-btn" id="resetFilters">필터 초기화</button>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label" id="lblRegion">지역</span>
+        <div class="chips" id="regionChips" role="group" aria-labelledby="lblRegion"></div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label" id="lblMonth">월별</span>
+        <div class="chips chips--month" id="monthChips" role="group" aria-labelledby="lblMonth"></div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label" id="lblEvent">종목</span>
+        <div class="chips" id="eventChips" role="group" aria-labelledby="lblEvent"></div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label" id="lblStatus">접수 상태</span>
+        <div class="chips" id="statusChips" role="group" aria-labelledby="lblStatus"></div>
+      </div>
+    </section>
+  </div>
+
+  <main class="container">
+    <!-- 스폰서 배너 자리: 아래 주석 안의 내용을 원하는 배너 코드로 교체하세요 -->
+    <!-- [스폰서 배너 교체 영역 시작] -->
+    <aside class="sponsor-slot" aria-label="스폰서 배너 자리">
+      <strong>스폰서 · 광고 배너 자리</strong>
+      여기에 러닝 브랜드·대회 주최 측 배너(가로 970×90 또는 모바일 320×100)를 넣을 수 있습니다.
+      <br />HTML 파일에서 <code>&lt;aside class="sponsor-slot"&gt;</code> 부분을 배너 코드로 바꾸면 됩니다.
+    </aside>
+    <!-- [스폰서 배너 교체 영역 끝] -->
+
+    <!-- ===================== 결과 목록 ===================== -->
+    <section class="results" id="results" aria-label="대회 검색 결과">
+      <div class="results-head">
+        <p class="results-count" id="resultsCount" aria-live="polite">대회를 불러오는 중…</p>
+        <div class="results-tools">
+          <label for="sortSelect" class="filter-label" style="padding-top: 0">정렬</label>
+          <select id="sortSelect" class="sort-select">
+            <option value="date">대회일 빠른 순</option>
+            <option value="deadline">접수 마감 임박순</option>
+            <option value="name">대회명 가나다순</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filters" id="activeFilters" aria-label="적용 중인 필터"></div>
+
+      <div id="raceList"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-state__icon" aria-hidden="true">🏃‍♂️</div>
+        <h3>조건에 맞는 대회가 없습니다</h3>
+        <p>검색어를 바꾸거나 필터를 한 단계 넓혀 보세요.</p>
+        <button type="button" class="btn btn--primary" id="emptyReset">필터 모두 지우기</button>
+      </div>
+    </section>
+
+    <!-- ===================== 제휴 / 추천 섹션 =====================
+         각 카드의 링크(href="#gear")를 본인의 쿠팡파트너스 등 제휴 링크로 바꿔 주세요.
+         rel="sponsored nofollow noopener" 는 그대로 두는 것을 권장합니다.
+         쿠팡파트너스는 대가성 문구(예: "이 포스팅은 쿠팡 파트너스 활동의 일환으로...")를
+         함께 표시해야 합니다. 하단 .gear-note 문구를 본인 상황에 맞게 수정하세요. -->
+    <section class="gear" id="gear" aria-labelledby="gearTitle">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Runner's Gear</span>
+          <h2 id="gearTitle">대회 전에 챙기면 좋은 러너 추천템</h2>
+          <p>겨울·봄 시즌 대회 준비에 자주 찾는 용품을 골라 두었습니다.</p>
+        </div>
+      </div>
+
+      <div class="gear-grid">
+        <!-- [제휴 링크 교체 1] href를 본인 제휴 링크로 -->
+        <a class="gear-card" href="#gear" rel="sponsored nofollow noopener" target="_blank">
+          <span class="gear-card__icon" aria-hidden="true">👟</span>
+          <h3>러닝화</h3>
+          <p>일상 훈련용 쿠셔닝화부터 기록용 카본화까지, 시즌 대비 새 신발을 점검해 보세요.</p>
+          <span class="gear-card__link">제휴 스토어에서 보기 →</span>
+        </a>
+        <!-- [제휴 링크 교체 2] -->
+        <a class="gear-card" href="#gear" rel="sponsored nofollow noopener" target="_blank">
+          <span class="gear-card__icon" aria-hidden="true">🧥</span>
+          <h3>겨울 러닝 의류</h3>
+          <p>바람막이, 기능성 긴팔, 러닝 장갑·넥워머로 12월·1월 영하권 대회를 대비하세요.</p>
+          <span class="gear-card__link">제휴 스토어에서 보기 →</span>
+        </a>
+        <!-- [제휴 링크 교체 3] -->
+        <a class="gear-card" href="#gear" rel="sponsored nofollow noopener" target="_blank">
+          <span class="gear-card__icon" aria-hidden="true">⚡</span>
+          <h3>에너지젤 · 보충제</h3>
+          <p>하프·풀코스·울트라 대회 식사 전략에 필요한 에너지젤, 염분, 스포츠음료.</p>
+          <span class="gear-card__link">제휴 스토어에서 보기 →</span>
+        </a>
+        <!-- [제휴 링크 교체 4] -->
+        <a class="gear-card" href="#gear" rel="sponsored nofollow noopener" target="_blank">
+          <span class="gear-card__icon" aria-hidden="true">⌚</span>
+          <h3>러닝 워치 · 액세서리</h3>
+          <p>GPS 워치, 스마트밴드, 트레일용 헤드랜턴과 등산스틱 등 종목별 필수 장비.</p>
+          <span class="gear-card__link">제휴 스토어에서 보기 →</span>
+        </a>
+      </div>
+
+      <p class="gear-note">
+        ※ 위 영역은 수익화를 위한 제휴 링크·스폰서 배너 자리입니다. 링크를 제휴 프로그램(쿠팡파트너스 등) 링크로 교체한 뒤,
+        필요한 대가성 안내 문구를 이 자리에 함께 표시하세요. 대회 정보와 제휴 상품은 서로 무관합니다.
+      </p>
+    </section>
+
+    <!-- ===================== 꿀팁 ===================== -->
+    <section class="tips" aria-labelledby="tipsTitle">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Race Tips</span>
+          <h2 id="tipsTitle">접수 전에 꼭 확인하세요</h2>
+        </div>
+      </div>
+      <div class="tips-grid">
+        <article class="tip">
+          <h3><span aria-hidden="true">1</span> 선착순은 생각보다 빠릅니다</h3>
+          <p>정원이 차면 마감일 전에 접수가 닫습니다. 관심 대회는 접수 시작 알림을 걸어 두고, 신청 후 입금까지 마쳐야 확정되는 대회가 많습니다.</p>
+        </article>
+        <article class="tip">
+          <h3><span aria-hidden="true">2</span> 환불 마감일을 달력에</h3>
+          <p>부상·일정 변경에 대비해 대회별 환불 마감일을 미리 확인하세요. 추가 접수분은 환불·종목 변경이 불가한 경우가 많습니다.</p>
+        </article>
+        <article class="tip">
+          <h3><span aria-hidden="true">3</span> 신청 전 공식 링크 재확인</h3>
+          <p>이 사이트의 정보는 기준일(2026.12.20)에 공식 홈페이지·접수처와 대조한 내용입니다. 일정·참가비·접수 상태는 주최 측 사정으로 바뀔 수 있습니다.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== 푸터 ===================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand__mark" aria-hidden="true">R</span>
+          <span>러닝 캘린더 <small>RUNNING CALENDAR KR</small></span>
+        </a>
+        <p>
+          국내 마라톤·러닝 대회 일정을 지역, 월, 종목, 접수 상태로 정리한 정적 웹사이트입니다.
+          각 대회의 공식 홈페이지·접수처 공지와 대조해 확인했으며, 확인되지 않은 정보는 '추후 공지'로 표시했습니다.
+        </p>
+        <p>
+          대회 일정·참가비·접수 상태는 주최 측 사정으로 바뀔 수 있으니 신청 전 반드시 공식 홈페이지에서 최종 확인하세요.
+          이 사이트는 어떤 대회의 주최·주관·접수 대행 기관도 아닙니다.
+        </p>
+      </div>
+      <div>
+        <p><strong style="color: #fff">데이터 출처</strong><br />
+          러닝온(runningon.co.kr) 대회 상세·월별 일정과 각 대회 공식 홈페이지·공식 접수처(마라톤온라인·전국마라톤협회 등)를 대조해 정리했습니다. 대회별 상세 카드의 '출처' 링크에서 확인 내역을 볼 수 있습니다.</p>
+        <div class="footer-links">
+          <a href="#filters">대회 찾기</a>
+          <a href="#gear">러너 추천템</a>
+          <a href="admin.html">운영자 페이지(대회 추가·수정)</a>
+          <a href="README.md">운영 안내(README)</a>
+        </div>
+        <p class="footer-meta">
+          데이터 기준일 <span id="footerUpdated">2026-12-20</span> · <span id="footerYear">2026</span> 러닝 캘린더 ·
+          대회명과 상표는 각 권리자에게 귀속됩니다.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="to-top" id="toTop" aria-label="맨 위로 이동">↑</button>
+
+  <noscript>
+    <p style="padding: 20px; text-align: center; background: #fff2da; color: #7a4305; margin: 0;">
+      이 페이지의 대회 필터와 목록을 보려면 브라우저에서 JavaScript를 켜 주세요.
+    </p>
+  </noscript>
+</body>
+</html>
